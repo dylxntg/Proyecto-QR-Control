@@ -7,55 +7,36 @@ const { Ficha, Estudiante, Roles, Estados, Personas } = require("../models");
 module.exports = {
 
   
-
   // Subir archivo y leer datos
-
   async cargarExcel(req, res) {
-
     try {
-
       if (!req.file) {
-
         return res.status(400).json({ error: "Debe subir un archivo Excel" });
-
       }
 
-
-
-      const workbook = XLSX.read(req.file.buffer, { type: "buffer" });
-
+      const workbook = XLSX.read(req.file.buffer, { 
+        type: "buffer",
+        cellDates: true  // convierte fechas a objetos Date automáticamente
+      });
       const hoja = workbook.Sheets[workbook.SheetNames[0]];
-
-      const registros = XLSX.utils.sheet_to_json(hoja);
-
-
-
-      if (registros.length === 0) {
-
-        return res.status(400).json({ error: "El archivo está vacío" });
-
-      }
-
-
-
-      return res.json({
-
-        preview: registros,
-
-        total: registros.length
-
+      const registros = XLSX.utils.sheet_to_json(hoja, {
+        raw: false,           // no usar valores crudos
+        dateNF: 'YYYY-MM-DD'  // formato de fecha deseado
       });
 
+      if (registros.length === 0) {
+        return res.status(400).json({ error: "El archivo está vacío" });
+      }
 
+      return res.json({
+        preview: registros,
+        total: registros.length
+      });
 
     } catch (error) {
-
       console.error("Error leyendo Excel:", error);
-
       res.status(500).json({ error: "Error procesando archivo" });
-
     }
-
   },
 
 
@@ -409,4 +390,3 @@ module.exports = {
   }
 
 };
-
