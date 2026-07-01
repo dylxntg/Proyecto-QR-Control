@@ -53,7 +53,7 @@
     },
     build: {
       target: 'esnext',
-      outDir: 'build',
+      outDir: '../build',
     },
     server: {
       port: 5173,
